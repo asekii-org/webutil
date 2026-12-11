@@ -138,6 +138,10 @@ static struct {
   WPEDisplay *display;
   GHashTable *sessions;
   WebKitNetworkSession *ephemeral;
+  /* Our own context, never disposed: WebKit's default one is disposed
+     at exit on the exiting thread, not the engine's, which aborts once
+     its process cache holds a process. */
+  WebKitWebContext *context;
   GQueue cmds;
   int scheduled;
   int cpu;
@@ -656,8 +660,10 @@ static WebKitNetworkSession *session_for(const char *data_dir) {
 static gboolean create_view(gpointer data) {
   create_args *args = data;
   wu_view *v = args->v;
-  v->web = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, "display", engine.display, "network-session",
-                                        session_for(args->data_dir), NULL));
+  if (!engine.context)
+    engine.context = webkit_web_context_new();
+  v->web = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, "display", engine.display, "web-context", engine.context,
+                                        "network-session", session_for(args->data_dir), NULL));
   v->view = webkit_web_view_get_wpe_view(v->web);
   if (!v->view || !WU_IS_VIEW(v->view)) {
     set_err(args->err, "WebKit made a view of another platform");

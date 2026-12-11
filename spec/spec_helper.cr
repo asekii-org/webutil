@@ -24,10 +24,11 @@ def eval(view : WebUtil::View, script : String) : JSON::Any
   result.as(JSON::Any)
 end
 
-# Loads *html* into *view* and waits until it finished loading.
-def show(view : WebUtil::View, html : String) : Nil
+# Loads *html* into *view*, relative to *base_uri*, and waits until it
+# finished loading.
+def show(view : WebUtil::View, html : String, base_uri : String? = nil) : Nil
   finished = false
-  view.load_html(html)
+  view.load_html(html, base_uri)
   deadline = Time.instant + 10.seconds
   until finished
     raise "timed out" if Time.instant > deadline

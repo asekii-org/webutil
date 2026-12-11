@@ -1,3 +1,4 @@
+require "file_utils"
 require "./spec_helper"
 
 describe WebUtil::View do
@@ -7,6 +8,21 @@ describe WebUtil::View do
     wait_for(view) { view.title == "Hello" }
     view.uri.should eq("about:blank")
     view.close
+  end
+
+  it "takes a data directory and a base address that may be nil" do
+    dir = File.tempname("webutil")
+    data_dir : String? = dir
+    base : String? = "https://example.com/a/"
+    view = WebUtil::View.new(200, 100, data_dir: data_dir)
+    show(view, %(<a id="l" href="b">b</a>), base)
+    view.uri.should eq("https://example.com/a/")
+    eval(view, "document.getElementById('l').href").should eq(JSON::Any.new("https://example.com/a/b"))
+    view.close
+    nothing : String? = nil
+    WebUtil::View.new(10, 10, data_dir: nothing).tap(&.load_html("", nothing)).close
+  ensure
+    FileUtils.rm_rf(dir) if dir
   end
 
   it "evaluates scripts" do

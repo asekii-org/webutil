@@ -42,7 +42,7 @@ module WebUtil
     def initialize(@width : Int32, @height : Int32, @scale : Float64 = 1.0, data_dir : String | Path? = nil,
                    focused : Bool = false)
       err = Bytes.new(LibWeb::ERRLEN)
-      @view = LibWeb.wu_view_new(@width, @height, @scale, data_dir.try(&.to_s), focused ? 1 : 0, err)
+      @view = LibWeb.wu_view_new(@width, @height, @scale, data_dir.try(&.to_s.to_unsafe) || Pointer(UInt8).null, focused ? 1 : 0, err)
       raise Error.new(WebUtil.message(err)) if @view.null?
       fd = LibWeb.wu_view_fd(@view)
       @io = IO::FileDescriptor.new(fd)
@@ -56,7 +56,7 @@ module WebUtil
 
     # Shows *html*; relative links resolve against *base_uri*.
     def load_html(html : String, base_uri : String | URI? = nil) : Nil
-      LibWeb.wu_view_load_html(view, html, base_uri.try(&.to_s))
+      LibWeb.wu_view_load_html(view, html, base_uri.try(&.to_s.to_unsafe) || Pointer(UInt8).null)
     end
 
     def reload : Nil
