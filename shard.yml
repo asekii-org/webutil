@@ -1,0 +1,19 @@
+name: webutil
+version: 0.1.0
+
+authors:
+  - shpeckman
+
+description: |
+  Web pages rendered offscreen by WPE WebKit, handing out frames as GPU
+  dma-bufs or pixels and taking pointer and keyboard input.
+
+crystal: ">= 1.22.0"
+
+license: MIT
+
+libraries:
+  wpe-webkit-2.0: ">= 2.48"
+  wpe-platform-2.0: ">= 2.48"
+  egl: ">= 1.5"
+  libdrm: "*"
